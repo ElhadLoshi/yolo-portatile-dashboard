@@ -78,6 +78,13 @@ class AnalyticsStore:
                 """
             )
             self.conn.commit()
+            # Migrate: add image_path column if it does not exist yet
+            cols = {row[1] for row in self.conn.execute("PRAGMA table_info(crossing_events)")}
+            if "image_path" not in cols:
+                self.conn.execute(
+                    "ALTER TABLE crossing_events ADD COLUMN image_path TEXT DEFAULT NULL"
+                )
+                self.conn.commit()
 
     def _start_session(self, camera: int, model: str, line_position: float) -> int:
         now = dt.datetime.now().isoformat(timespec="seconds")
@@ -101,6 +108,7 @@ class AnalyticsStore:
         distance_category: str,
         center_x: int,
         center_y: int,
+        image_path: str | None = None,
     ) -> None:
         now = dt.datetime.now().isoformat(timespec="seconds")
         self.event_buffer.append(
@@ -114,6 +122,7 @@ class AnalyticsStore:
                 distance_category,
                 center_x,
                 center_y,
+                image_path,
             )
         )
 
@@ -143,9 +152,9 @@ class AnalyticsStore:
                     """
                     INSERT INTO crossing_events(
                         session_id, event_time, frame_idx, direction, track_id,
-                        confidence, distance_category, center_x, center_y
+                        confidence, distance_category, center_x, center_y, image_path
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     self.event_buffer,
                 )
