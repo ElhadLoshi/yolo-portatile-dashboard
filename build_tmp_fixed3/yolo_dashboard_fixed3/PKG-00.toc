@@ -1,0 +1,474 @@
+('c:\\Users\\Utente\\Desktop\\Programming\\yolo '
+ 'portatile\\build_tmp_fixed3\\yolo_dashboard_fixed3\\yolo_dashboard_fixed3.pkg',
+ {'BINARY': True,
+  'DATA': True,
+  'EXECUTABLE': True,
+  'EXTENSION': True,
+  'PYMODULE': True,
+  'PYSOURCE': True,
+  'PYZ': False,
+  'SPLASH': True,
+  'SYMLINK': False},
+ [('pyi-contents-directory _internal', '', 'OPTION'),
+  ('PYZ-00.pyz',
+   'c:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\build_tmp_fixed3\\yolo_dashboard_fixed3\\PYZ-00.pyz',
+   'PYZ'),
+  ('struct',
+   'c:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\build_tmp_fixed3\\yolo_dashboard_fixed3\\localpycs\\struct.pyc',
+   'PYMODULE'),
+  ('pyimod01_archive',
+   'c:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\build_tmp_fixed3\\yolo_dashboard_fixed3\\localpycs\\pyimod01_archive.pyc',
+   'PYMODULE'),
+  ('pyimod02_importers',
+   'c:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\build_tmp_fixed3\\yolo_dashboard_fixed3\\localpycs\\pyimod02_importers.pyc',
+   'PYMODULE'),
+  ('pyimod03_ctypes',
+   'c:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\build_tmp_fixed3\\yolo_dashboard_fixed3\\localpycs\\pyimod03_ctypes.pyc',
+   'PYMODULE'),
+  ('pyimod04_pywin32',
+   'c:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\build_tmp_fixed3\\yolo_dashboard_fixed3\\localpycs\\pyimod04_pywin32.pyc',
+   'PYMODULE'),
+  ('pyiboot01_bootstrap',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\PyInstaller\\loader\\pyiboot01_bootstrap.py',
+   'PYSOURCE'),
+  ('pyi_rth_inspect',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth_inspect.py',
+   'PYSOURCE'),
+  ('pyi_rth_pkgutil',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth_pkgutil.py',
+   'PYSOURCE'),
+  ('pyi_rth_multiprocessing',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth_multiprocessing.py',
+   'PYSOURCE'),
+  ('pyi_rth_setuptools',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks\\pyi_rth_setuptools.py',
+   'PYSOURCE'),
+  ('web_dashboard',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo portatile\\web_dashboard.py',
+   'PYSOURCE'),
+  ('python314.dll', 'c:\\python314\\python314.dll', 'BINARY'),
+  ('onnxruntime\\capi\\onnxruntime.dll',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\onnxruntime\\capi\\onnxruntime.dll',
+   'BINARY'),
+  ('onnxruntime\\capi\\onnxruntime_providers_shared.dll',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\onnxruntime\\capi\\onnxruntime_providers_shared.dll',
+   'BINARY'),
+  ('numpy.libs\\msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy.libs\\msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll',
+   'BINARY'),
+  ('numpy.libs\\libscipy_openblas64_-4bb64bb73b19ae7523581172b5c4a821.dll',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-4bb64bb73b19ae7523581172b5c4a821.dll',
+   'BINARY'),
+  ('cv2\\opencv_videoio_ffmpeg4130_64.dll',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\opencv_videoio_ffmpeg4130_64.dll',
+   'BINARY'),
+  ('msvcp140.dll', 'C:\\WINDOWS\\system32\\msvcp140.dll', 'BINARY'),
+  ('vcruntime140.dll', 'C:\\Python314\\vcruntime140.dll', 'BINARY'),
+  ('vcruntime140_1.dll', 'C:\\Python314\\vcruntime140_1.dll', 'BINARY'),
+  ('_decimal.pyd', 'c:\\python314\\DLLs\\_decimal.pyd', 'EXTENSION'),
+  ('_hashlib.pyd', 'c:\\python314\\DLLs\\_hashlib.pyd', 'EXTENSION'),
+  ('select.pyd', 'c:\\python314\\DLLs\\select.pyd', 'EXTENSION'),
+  ('_socket.pyd', 'c:\\python314\\DLLs\\_socket.pyd', 'EXTENSION'),
+  ('unicodedata.pyd', 'c:\\python314\\DLLs\\unicodedata.pyd', 'EXTENSION'),
+  ('_zstd.pyd', 'c:\\python314\\DLLs\\_zstd.pyd', 'EXTENSION'),
+  ('_lzma.pyd', 'c:\\python314\\DLLs\\_lzma.pyd', 'EXTENSION'),
+  ('_bz2.pyd', 'c:\\python314\\DLLs\\_bz2.pyd', 'EXTENSION'),
+  ('_overlapped.pyd', 'c:\\python314\\DLLs\\_overlapped.pyd', 'EXTENSION'),
+  ('_asyncio.pyd', 'c:\\python314\\DLLs\\_asyncio.pyd', 'EXTENSION'),
+  ('_queue.pyd', 'c:\\python314\\DLLs\\_queue.pyd', 'EXTENSION'),
+  ('_ctypes.pyd', 'c:\\python314\\DLLs\\_ctypes.pyd', 'EXTENSION'),
+  ('_multiprocessing.pyd',
+   'c:\\python314\\DLLs\\_multiprocessing.pyd',
+   'EXTENSION'),
+  ('pyexpat.pyd', 'c:\\python314\\DLLs\\pyexpat.pyd', 'EXTENSION'),
+  ('_ssl.pyd', 'c:\\python314\\DLLs\\_ssl.pyd', 'EXTENSION'),
+  ('_wmi.pyd', 'c:\\python314\\DLLs\\_wmi.pyd', 'EXTENSION'),
+  ('numpy\\_core\\_multiarray_umath.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\_core\\_multiarray_umath.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('numpy\\linalg\\_umath_linalg.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\linalg\\_umath_linalg.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('onnxruntime\\capi\\onnxruntime_pybind11_state.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\onnxruntime\\capi\\onnxruntime_pybind11_state.pyd',
+   'EXTENSION'),
+  ('numpy\\_core\\_multiarray_tests.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\_core\\_multiarray_tests.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('numpy\\random\\mtrand.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\random\\mtrand.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('numpy\\random\\bit_generator.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\random\\bit_generator.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('numpy\\random\\_sfc64.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\random\\_sfc64.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('numpy\\random\\_philox.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\random\\_philox.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('numpy\\random\\_pcg64.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\random\\_pcg64.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('numpy\\random\\_mt19937.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\random\\_mt19937.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('numpy\\random\\_generator.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\random\\_generator.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('numpy\\random\\_common.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\random\\_common.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('numpy\\random\\_bounded_integers.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\random\\_bounded_integers.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('numpy\\fft\\_pocketfft_umath.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy\\fft\\_pocketfft_umath.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('_uuid.pyd', 'c:\\python314\\DLLs\\_uuid.pyd', 'EXTENSION'),
+  ('markupsafe\\_speedups.cp314-win_amd64.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\markupsafe\\_speedups.cp314-win_amd64.pyd',
+   'EXTENSION'),
+  ('cv2\\cv2.pyd',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\cv2.pyd',
+   'EXTENSION'),
+  ('_sqlite3.pyd', 'c:\\python314\\DLLs\\_sqlite3.pyd', 'EXTENSION'),
+  ('MSVCP140_1.dll', 'C:\\WINDOWS\\system32\\MSVCP140_1.dll', 'BINARY'),
+  ('libcrypto-3.dll', 'c:\\python314\\DLLs\\libcrypto-3.dll', 'BINARY'),
+  ('libffi-8.dll', 'c:\\python314\\DLLs\\libffi-8.dll', 'BINARY'),
+  ('libssl-3.dll', 'c:\\python314\\DLLs\\libssl-3.dll', 'BINARY'),
+  ('python3.dll', 'c:\\python314\\python3.dll', 'BINARY'),
+  ('sqlite3.dll', 'c:\\python314\\DLLs\\sqlite3.dll', 'BINARY'),
+  ('setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\licenses\\LICENSE',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\licenses\\LICENSE',
+   'DATA'),
+  ('setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\top_level.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\top_level.txt',
+   'DATA'),
+  ('setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\WHEEL',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\WHEEL',
+   'DATA'),
+  ('setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\RECORD',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\RECORD',
+   'DATA'),
+  ('setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\INSTALLER',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\INSTALLER',
+   'DATA'),
+  ('setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\REQUESTED',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\REQUESTED',
+   'DATA'),
+  ('setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\METADATA',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\setuptools\\_vendor\\importlib_metadata-8.7.1.dist-info\\METADATA',
+   'DATA'),
+  ('setuptools\\_vendor\\jaraco\\text\\Lorem ipsum.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\setuptools\\_vendor\\jaraco\\text\\Lorem '
+   'ipsum.txt',
+   'DATA'),
+  ('cv2\\config-3.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\config-3.py',
+   'DATA'),
+  ('cv2\\config.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\config.py',
+   'DATA'),
+  ('cv2\\load_config_py3.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\load_config_py3.py',
+   'DATA'),
+  ('markupsafe-3.0.3.dist-info\\INSTALLER',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\markupsafe-3.0.3.dist-info\\INSTALLER',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\src\\multiarray\\dragon4_LICENSE.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\src\\multiarray\\dragon4_LICENSE.txt',
+   'DATA'),
+  ('markupsafe-3.0.3.dist-info\\RECORD',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\markupsafe-3.0.3.dist-info\\RECORD',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\entry_points.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\entry_points.txt',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\philox\\LICENSE.md',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\philox\\LICENSE.md',
+   'DATA'),
+  ('itsdangerous-2.2.0.dist-info\\INSTALLER',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\itsdangerous-2.2.0.dist-info\\INSTALLER',
+   'DATA'),
+  ('werkzeug-3.1.7.dist-info\\INSTALLER',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\werkzeug-3.1.7.dist-info\\INSTALLER',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\METADATA',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\METADATA',
+   'DATA'),
+  ('flask-3.1.3.dist-info\\entry_points.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\flask-3.1.3.dist-info\\entry_points.txt',
+   'DATA'),
+  ('click-8.3.1.dist-info\\INSTALLER',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\click-8.3.1.dist-info\\INSTALLER',
+   'DATA'),
+  ('werkzeug-3.1.7.dist-info\\RECORD',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\werkzeug-3.1.7.dist-info\\RECORD',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\RECORD',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\RECORD',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\random\\LICENSE.md',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\random\\LICENSE.md',
+   'DATA'),
+  ('itsdangerous-2.2.0.dist-info\\WHEEL',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\itsdangerous-2.2.0.dist-info\\WHEEL',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\src\\highway\\LICENSE',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\src\\highway\\LICENSE',
+   'DATA'),
+  ('itsdangerous-2.2.0.dist-info\\RECORD',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\itsdangerous-2.2.0.dist-info\\RECORD',
+   'DATA'),
+  ('click-8.3.1.dist-info\\RECORD',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\click-8.3.1.dist-info\\RECORD',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\distributions\\LICENSE.md',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\distributions\\LICENSE.md',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\pcg64\\LICENSE.md',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\pcg64\\LICENSE.md',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\src\\npysort\\x86-simd-sort\\LICENSE.md',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\src\\npysort\\x86-simd-sort\\LICENSE.md',
+   'DATA'),
+  ('werkzeug-3.1.7.dist-info\\WHEEL',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\werkzeug-3.1.7.dist-info\\WHEEL',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\INSTALLER',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\INSTALLER',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\WHEEL',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\WHEEL',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\LICENSE.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\LICENSE.txt',
+   'DATA'),
+  ('flask-3.1.3.dist-info\\RECORD',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\flask-3.1.3.dist-info\\RECORD',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\src\\umath\\svml\\LICENSE',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\src\\umath\\svml\\LICENSE',
+   'DATA'),
+  ('flask-3.1.3.dist-info\\REQUESTED',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\flask-3.1.3.dist-info\\REQUESTED',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\splitmix64\\LICENSE.md',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\splitmix64\\LICENSE.md',
+   'DATA'),
+  ('markupsafe-3.0.3.dist-info\\WHEEL',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\markupsafe-3.0.3.dist-info\\WHEEL',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\DELVEWHEEL',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\DELVEWHEEL',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\src\\common\\pythoncapi-compat\\COPYING',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\src\\common\\pythoncapi-compat\\COPYING',
+   'DATA'),
+  ('itsdangerous-2.2.0.dist-info\\METADATA',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\itsdangerous-2.2.0.dist-info\\METADATA',
+   'DATA'),
+  ('flask-3.1.3.dist-info\\WHEEL',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\flask-3.1.3.dist-info\\WHEEL',
+   'DATA'),
+  ('markupsafe-3.0.3.dist-info\\top_level.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\markupsafe-3.0.3.dist-info\\top_level.txt',
+   'DATA'),
+  ('markupsafe-3.0.3.dist-info\\METADATA',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\markupsafe-3.0.3.dist-info\\METADATA',
+   'DATA'),
+  ('werkzeug-3.1.7.dist-info\\licenses\\LICENSE.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\werkzeug-3.1.7.dist-info\\licenses\\LICENSE.txt',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\fft\\pocketfft\\LICENSE.md',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\fft\\pocketfft\\LICENSE.md',
+   'DATA'),
+  ('flask-3.1.3.dist-info\\METADATA',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\flask-3.1.3.dist-info\\METADATA',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\mt19937\\LICENSE.md',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\mt19937\\LICENSE.md',
+   'DATA'),
+  ('flask-3.1.3.dist-info\\licenses\\LICENSE.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\flask-3.1.3.dist-info\\licenses\\LICENSE.txt',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\sfc64\\LICENSE.md',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\random\\src\\sfc64\\LICENSE.md',
+   'DATA'),
+  ('click-8.3.1.dist-info\\METADATA',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\click-8.3.1.dist-info\\METADATA',
+   'DATA'),
+  ('markupsafe-3.0.3.dist-info\\licenses\\LICENSE.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\markupsafe-3.0.3.dist-info\\licenses\\LICENSE.txt',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\ma\\LICENSE',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\ma\\LICENSE',
+   'DATA'),
+  ('flask-3.1.3.dist-info\\INSTALLER',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\flask-3.1.3.dist-info\\INSTALLER',
+   'DATA'),
+  ('itsdangerous-2.2.0.dist-info\\LICENSE.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\itsdangerous-2.2.0.dist-info\\LICENSE.txt',
+   'DATA'),
+  ('click-8.3.1.dist-info\\licenses\\LICENSE.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\click-8.3.1.dist-info\\licenses\\LICENSE.txt',
+   'DATA'),
+  ('werkzeug-3.1.7.dist-info\\METADATA',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\werkzeug-3.1.7.dist-info\\METADATA',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\REQUESTED',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\REQUESTED',
+   'DATA'),
+  ('click-8.3.1.dist-info\\WHEEL',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\click-8.3.1.dist-info\\WHEEL',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\linalg\\lapack_lite\\LICENSE.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\linalg\\lapack_lite\\LICENSE.txt',
+   'DATA'),
+  ('numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\include\\numpy\\libdivide\\LICENSE.txt',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\numpy-2.4.3.dist-info\\licenses\\numpy\\_core\\include\\numpy\\libdivide\\LICENSE.txt',
+   'DATA'),
+  ('cv2\\__init__.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\__init__.py',
+   'DATA'),
+  ('cv2\\version.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\version.py',
+   'DATA'),
+  ('cv2\\utils\\__init__.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\utils\\__init__.py',
+   'DATA'),
+  ('cv2\\typing\\__init__.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\typing\\__init__.py',
+   'DATA'),
+  ('cv2\\misc\\version.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\misc\\version.py',
+   'DATA'),
+  ('cv2\\misc\\__init__.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\misc\\__init__.py',
+   'DATA'),
+  ('cv2\\mat_wrapper\\__init__.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\mat_wrapper\\__init__.py',
+   'DATA'),
+  ('cv2\\gapi\\__init__.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\gapi\\__init__.py',
+   'DATA'),
+  ('cv2\\data\\__init__.py',
+   'C:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\.venv-1\\Lib\\site-packages\\cv2\\data\\__init__.py',
+   'DATA'),
+  ('base_library.zip',
+   'c:\\Users\\Utente\\Desktop\\Programming\\yolo '
+   'portatile\\build_tmp_fixed3\\yolo_dashboard_fixed3\\base_library.zip',
+   'DATA')],
+ 'python314.dll',
+ False,
+ False,
+ False,
+ [],
+ None,
+ None,
+ None)
