@@ -9,12 +9,11 @@ dist/
 build/
 *.egg
 
-# PyInstaller build artefacts
+# PyInstaller build artefacts (intermediate files and output binaries)
 build_tmp*/
 dist_*/
 dist_fix*/
 dist_new*/
-*.spec
 *.log
 pyinstaller_*.log
 push_*.log
