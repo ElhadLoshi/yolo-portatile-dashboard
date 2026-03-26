@@ -1,12 +1,25 @@
 # -*- mode: python ; coding: utf-8 -*-
-
+# Build with:  pyinstaller yolo_dashboard.spec
+# Output exe:  dist/yolo_dashboard/yolo_dashboard.exe
 
 a = Analysis(
-    ['c:/Users/Utente/Desktop/Programming/yolo portatile/web_dashboard.py'],
-    pathex=[],
+    ['web_dashboard.py'],
+    pathex=['.'],
     binaries=[],
     datas=[],
-    hiddenimports=[],
+    hiddenimports=[
+        'cv2',
+        'numpy',
+        'onnxruntime',
+        'flask',
+        'werkzeug',
+        'werkzeug.serving',
+        'werkzeug.routing',
+        'werkzeug.exceptions',
+        'jinja2',
+        'click',
+        'itsdangerous',
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

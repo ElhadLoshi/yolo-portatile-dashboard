@@ -1,5 +1,6 @@
 import argparse
 import datetime as dt
+import os
 import sqlite3
 import sys
 import threading
@@ -8,7 +9,7 @@ import webbrowser
 from pathlib import Path
 
 import cv2
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, jsonify, request, send_from_directory
 
 from person_webcam_yolo import (
     AnalyticsStore,
@@ -48,8 +49,19 @@ class LiveProcessor:
         self.width = 0
         self.height = 0
         self.line_y = 0
+        self.line_x = 0
         self.db_store = None
         self.capture_backend_name = "unknown"
+
+        # Line configuration: "horizontal" or "vertical"
+        self.line_type: str = getattr(args, "line_type", "horizontal")
+        self.line_x_position: float = getattr(args, "line_x_position", 0.5)
+
+        # Detection ROI box as pixel coords [x1, y1, x2, y2], None = full frame
+        self.roi_box: list[int] | None = None
+
+        # Save a captures dir reference for event snapshots
+        self.captures_dir: Path = Path(getattr(args, "captures_dir", "captures"))
 
     def _create_db_store(self) -> AnalyticsStore:
         self.args.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -92,6 +104,7 @@ class LiveProcessor:
         self.width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH)) or 640
         self.height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT)) or 480
         self.line_y = int(self.height * self.args.line_position)
+        self.line_x = int(self.width * self.line_x_position)
 
         if self.args.save_db:
             self.db_store = self._create_db_store()
@@ -112,7 +125,7 @@ class LiveProcessor:
         if self.cap is not None:
             self.cap.release()
 
-    def _update_tracks(self, detections):
+    def _update_tracks(self, detections, frame=None):
         used_detections = set()
         new_tracks = {}
 
@@ -137,7 +150,12 @@ class LiveProcessor:
                 used_detections.add(best_idx)
                 cx, cy = bbox_centroid(det)
 
-                new_side = side_of_line(cy, self.line_y)
+                # Determine which side of the active line the centroid is on
+                if self.line_type == "vertical":
+                    new_side = side_of_line(cx, self.line_x)
+                else:
+                    new_side = side_of_line(cy, self.line_y)
+
                 prev_side = track["side"]
                 last_cross = track["last_cross"]
 
@@ -148,6 +166,18 @@ class LiveProcessor:
                     else:
                         self.exits_total += 1
 
+                    image_path = None
+                    if frame is not None:
+                        try:
+                            self.captures_dir.mkdir(parents=True, exist_ok=True)
+                            now_s = dt.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+                            img_name = f"event_{now_s}_{direction}.jpg"
+                            img_full = self.captures_dir / img_name
+                            cv2.imwrite(str(img_full), frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
+                            image_path = img_name
+                        except Exception:
+                            pass
+
                     if self.db_store is not None:
                         self.db_store.add_crossing_event(
                             frame_idx=self.frame_idx,
@@ -157,6 +187,7 @@ class LiveProcessor:
                             distance_category=distance_category(det, self.height),
                             center_x=cx,
                             center_y=cy,
+                            image_path=image_path,
                         )
 
                     last_cross = self.processed_idx
@@ -177,9 +208,13 @@ class LiveProcessor:
                 continue
 
             cx, cy = bbox_centroid(det)
+            if self.line_type == "vertical":
+                initial_side = side_of_line(cx, self.line_x)
+            else:
+                initial_side = side_of_line(cy, self.line_y)
             new_tracks[self.next_track_id] = {
                 "centroid": (cx, cy),
-                "side": side_of_line(cy, self.line_y),
+                "side": initial_side,
                 "last_seen": self.processed_idx,
                 "last_cross": -10_000,
             }
@@ -213,14 +248,26 @@ class LiveProcessor:
 
             if yolo_enabled and should_process:
                 self.processed_idx += 1
-                detections = run_inference(
+                raw_detections = run_inference(
                     self.session,
                     frame,
                     self.args.imgsz,
                     self.args.conf,
                     self.args.nms,
                 )
-                self._update_tracks(detections)
+
+                # Filter detections to the ROI box when set
+                roi = self.roi_box
+                if roi is not None:
+                    rx1, ry1, rx2, ry2 = roi
+                    detections = [
+                        d for d in raw_detections
+                        if rx1 <= bbox_centroid(d)[0] <= rx2 and ry1 <= bbox_centroid(d)[1] <= ry2
+                    ]
+                else:
+                    detections = raw_detections
+
+                self._update_tracks(detections, frame)
 
                 near_count = 0
                 medium_count = 0
@@ -267,7 +314,17 @@ class LiveProcessor:
                     cv2.LINE_AA,
                 )
 
-            cv2.line(frame, (0, self.line_y), (self.width, self.line_y), (255, 150, 0), 2)
+            # Draw the counting line (horizontal or vertical)
+            if self.line_type == "vertical":
+                cv2.line(frame, (self.line_x, 0), (self.line_x, self.height), (255, 150, 0), 2)
+            else:
+                cv2.line(frame, (0, self.line_y), (self.width, self.line_y), (255, 150, 0), 2)
+
+            # Draw the ROI box when set
+            if self.roi_box is not None:
+                rx1, ry1, rx2, ry2 = self.roi_box
+                cv2.rectangle(frame, (rx1, ry1), (rx2, ry2), (80, 180, 255), 2)
+
             cv2.putText(
                 frame,
                 f"ENTRY {self.entries_total}  EXIT {self.exits_total}",
@@ -302,6 +359,12 @@ class LiveProcessor:
                 "frame_count": self.frame_idx,
                 "processed_frames": self.processed_idx,
                 "timestamp": dt.datetime.now().isoformat(timespec="seconds"),
+                "line_type": self.line_type,
+                "line_position": float(self.args.line_position),
+                "line_x_position": float(self.line_x_position),
+                "frame_width": self.width,
+                "frame_height": self.height,
+                "roi_box": self.roi_box,
             }
 
     def set_yolo_enabled(self, enabled: bool) -> dict:
@@ -331,6 +394,8 @@ class LiveProcessor:
           "nms": float(self.args.nms),
           "process_every": int(self.args.process_every),
           "line_position": float(self.args.line_position),
+          "line_type": self.line_type,
+          "line_x_position": float(self.line_x_position),
           "track_max_distance": float(self.args.track_max_distance),
           "track_max_missed": int(self.args.track_max_missed),
           "crossing_cooldown": int(self.args.crossing_cooldown),
@@ -393,6 +458,21 @@ class LiveProcessor:
             self.args.line_position = value
             self.line_y = int(self.height * value)
 
+          if "line_type" in payload:
+            value = str(payload["line_type"])
+            if value not in ("horizontal", "vertical"):
+              raise ValueError("line_type must be 'horizontal' or 'vertical'")
+            self.line_type = value
+            # Reset tracks to avoid stale side values after switching line direction
+            self.tracks = {}
+
+          if "line_x_position" in payload:
+            value = float(payload["line_x_position"])
+            if not (0.0 <= value <= 1.0):
+              raise ValueError("line_x_position must be between 0 and 1")
+            self.line_x_position = value
+            self.line_x = int(self.width * value)
+
           if "track_max_distance" in payload:
             value = float(payload["track_max_distance"])
             if value <= 0.0:
@@ -448,6 +528,31 @@ class LiveProcessor:
           "restart_required": [],
           "settings": self.get_settings(),
         }
+
+    def set_roi(self, box: list[float] | None) -> dict:
+        """Set or clear the detection ROI box.
+
+        box is [x1_ratio, y1_ratio, x2_ratio, y2_ratio] with values in [0,1],
+        or None to disable the ROI.
+        """
+        with self.lock:
+            if box is None:
+                self.roi_box = None
+            else:
+                if len(box) != 4:
+                    return {"ok": False, "message": "box must have 4 values"}
+                x1r, y1r, x2r, y2r = [float(v) for v in box]
+                if not all(0.0 <= v <= 1.0 for v in (x1r, y1r, x2r, y2r)):
+                    return {"ok": False, "message": "box values must be between 0 and 1"}
+                if x2r <= x1r or y2r <= y1r:
+                    return {"ok": False, "message": "box must have positive width and height"}
+                self.roi_box = [
+                    int(x1r * self.width),
+                    int(y1r * self.height),
+                    int(x2r * self.width),
+                    int(y2r * self.height),
+                ]
+            return {"ok": True, "roi_box": self.roi_box}
 
 
 def build_html() -> str:
@@ -525,6 +630,7 @@ def build_html() -> str:
     }
     .btn.start { border-color: #9ddcc8; background: #ebfff8; }
     .btn.stop { border-color: #f0b9b9; background: #fff2f2; }
+    .btn.active { outline: 2px solid var(--accent); }
     .status-chip {
       border-radius: 999px;
       padding: 4px 10px;
@@ -552,6 +658,7 @@ def build_html() -> str:
       background: linear-gradient(180deg, #f6fffc, #eef8ff);
     }
     .video-box {
+      position: relative;
       height: 100%;
       border-radius: 14px;
       overflow: hidden;
@@ -559,6 +666,19 @@ def build_html() -> str:
       background: #000;
     }
     .video-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    #overlay-canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      cursor: crosshair;
+      z-index: 10;
+    }
+    .overlay-toolbar {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
     .panel {
       padding: 14px;
       display: grid;
@@ -618,7 +738,16 @@ def build_html() -> str:
     </div>
     <div class='grid'>
       <section class='video-wrap'>
-        <div class='video-box'><img src='/video_feed' alt='live feed'></div>
+        <div class='video-box'>
+          <img id='video-img' src='/video_feed' alt='live feed'>
+          <canvas id='overlay-canvas'></canvas>
+        </div>
+        <div class='overlay-toolbar'>
+          <button class='btn' id='btn-h-line' title='Drag to move the horizontal counting line'>&#x2015; H-Line</button>
+          <button class='btn' id='btn-v-line' title='Drag to move the vertical counting line'>&#x2502; V-Line</button>
+          <button class='btn' id='btn-roi' title='Draw a detection zone box'>&#x25A1; Draw ROI</button>
+          <button class='btn stop' id='btn-clear-roi' title='Remove the detection zone'>&#x2715; Clear ROI</button>
+        </div>
       </section>
       <section class='panel'>
         <article class='card'>
@@ -657,10 +786,22 @@ def build_html() -> str:
     </div>
   </div>
   <script>
+    // ── Heartbeat: keep server alive while page is open ──────────────────
+    const PING_INTERVAL_MS = 5000;
+    function sendPing() {
+      try { navigator.sendBeacon('/api/ping', ''); } catch (_) {}
+    }
+    sendPing();
+    setInterval(sendPing, PING_INTERVAL_MS);
+    window.addEventListener('pagehide', sendPing);
+
+    // ── Stats refresh ────────────────────────────────────────────────────
+    let _lastStats = {};
     async function refreshStats() {
       try {
         const res = await fetch('/api/stats');
         const data = await res.json();
+        _lastStats = data;
         document.getElementById('stamp').textContent = data.timestamp;
         document.getElementById('visible').textContent = data.visible_people;
         document.getElementById('entries').textContent = data.entries_total;
@@ -676,6 +817,7 @@ def build_html() -> str:
         const on = Boolean(data.yolo_enabled);
         chip.textContent = on ? 'RUNNING' : 'PAUSED';
         chip.classList.toggle('off', !on);
+        drawOverlay(data);
       } catch (_) {}
     }
 
@@ -694,6 +836,200 @@ def build_html() -> str:
     document.getElementById('stop-yolo').addEventListener('click', () => controlYolo(false));
     refreshStats();
     setInterval(refreshStats, 900);
+
+    // ── Overlay canvas: line + ROI interaction ───────────────────────────
+    const canvas = document.getElementById('overlay-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Modes: 'none' | 'drag-h-line' | 'drag-v-line' | 'draw-roi'
+    let overlayMode = 'none';
+    let isDragging = false;
+    let dragStart = null;
+    let roiDraft = null;
+
+    // Current line positions (0-1 ratios, kept in sync with server)
+    let linePos = 0.5;     // horizontal line y ratio
+    let lineXPos = 0.5;    // vertical line x ratio
+    let lineType = 'horizontal';
+    let roiBox = null;     // server roi_box in pixels (server-side), stored as ratios here
+
+    function setMode(mode) {
+      overlayMode = mode;
+      document.getElementById('btn-h-line').classList.toggle('active', mode === 'drag-h-line');
+      document.getElementById('btn-v-line').classList.toggle('active', mode === 'drag-v-line');
+      document.getElementById('btn-roi').classList.toggle('active', mode === 'draw-roi');
+      if (mode === 'draw-roi') canvas.style.cursor = 'crosshair';
+      else if (mode === 'drag-h-line') canvas.style.cursor = 'ns-resize';
+      else if (mode === 'drag-v-line') canvas.style.cursor = 'ew-resize';
+      else canvas.style.cursor = 'default';
+    }
+
+    document.getElementById('btn-h-line').addEventListener('click', () =>
+      setMode(overlayMode === 'drag-h-line' ? 'none' : 'drag-h-line'));
+    document.getElementById('btn-v-line').addEventListener('click', () =>
+      setMode(overlayMode === 'drag-v-line' ? 'none' : 'drag-v-line'));
+    document.getElementById('btn-roi').addEventListener('click', () =>
+      setMode(overlayMode === 'draw-roi' ? 'none' : 'draw-roi'));
+    document.getElementById('btn-clear-roi').addEventListener('click', clearRoi);
+
+    async function clearRoi() {
+      try {
+        await fetch('/api/roi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ box: null })
+        });
+      } catch (_) {}
+      roiBox = null;
+      roiDraft = null;
+      drawOverlay(_lastStats);
+    }
+
+    function getRelPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) / rect.width,
+        y: (e.clientY - rect.top) / rect.height,
+      };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (overlayMode === 'none') return;
+      isDragging = true;
+      const p = getRelPos(e);
+      if (overlayMode === 'drag-h-line') {
+        linePos = Math.max(0, Math.min(1, p.y));
+        lineType = 'horizontal';
+      } else if (overlayMode === 'drag-v-line') {
+        lineXPos = Math.max(0, Math.min(1, p.x));
+        lineType = 'vertical';
+      } else if (overlayMode === 'draw-roi') {
+        dragStart = p;
+        roiDraft = { x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+      }
+      e.preventDefault();
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const p = getRelPos(e);
+      if (overlayMode === 'drag-h-line') {
+        linePos = Math.max(0, Math.min(1, p.y));
+      } else if (overlayMode === 'drag-v-line') {
+        lineXPos = Math.max(0, Math.min(1, p.x));
+      } else if (overlayMode === 'draw-roi' && dragStart) {
+        roiDraft = {
+          x1: Math.min(dragStart.x, p.x), y1: Math.min(dragStart.y, p.y),
+          x2: Math.max(dragStart.x, p.x), y2: Math.max(dragStart.y, p.y),
+        };
+      }
+      drawOverlay(_lastStats);
+    });
+
+    canvas.addEventListener('mouseup', async (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      const p = getRelPos(e);
+
+      if (overlayMode === 'drag-h-line') {
+        linePos = Math.max(0, Math.min(1, p.y));
+        try {
+          await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ line_position: linePos, line_type: 'horizontal' })
+          });
+        } catch (_) {}
+        setMode('none');
+      } else if (overlayMode === 'drag-v-line') {
+        lineXPos = Math.max(0, Math.min(1, p.x));
+        try {
+          await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ line_x_position: lineXPos, line_type: 'vertical' })
+          });
+        } catch (_) {}
+        setMode('none');
+      } else if (overlayMode === 'draw-roi' && roiDraft) {
+        if (roiDraft.x2 - roiDraft.x1 > 0.02 && roiDraft.y2 - roiDraft.y1 > 0.02) {
+          roiBox = roiDraft;
+          try {
+            await fetch('/api/roi', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ box: [roiDraft.x1, roiDraft.y1, roiDraft.x2, roiDraft.y2] })
+            });
+          } catch (_) {}
+        }
+        roiDraft = null;
+        setMode('none');
+      }
+      drawOverlay(_lastStats);
+    });
+
+    canvas.addEventListener('mouseleave', () => { if (isDragging) isDragging = false; });
+
+    function resizeCanvas() {
+      const img = document.getElementById('video-img');
+      canvas.width = img.clientWidth;
+      canvas.height = img.clientHeight;
+      drawOverlay(_lastStats);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    document.getElementById('video-img').addEventListener('load', resizeCanvas);
+    resizeCanvas();
+
+    function drawOverlay(data) {
+      if (data && data.line_type) lineType = data.line_type;
+      if (data && data.line_position != null) linePos = data.line_position;
+      if (data && data.line_x_position != null) lineXPos = data.line_x_position;
+      if (data && data.roi_box != null && data.frame_width > 0) {
+        const b = data.roi_box;
+        roiBox = {
+          x1: b[0] / data.frame_width,
+          y1: b[1] / data.frame_height,
+          x2: b[2] / data.frame_width,
+          y2: b[3] / data.frame_height,
+        };
+      } else if (data && data.roi_box === null) {
+        roiBox = null;
+      }
+
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Draw counting line
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,165,0,0.75)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 4]);
+      ctx.beginPath();
+      if (lineType === 'vertical') {
+        const lx = lineXPos * W;
+        ctx.moveTo(lx, 0); ctx.lineTo(lx, H);
+      } else {
+        const ly = linePos * H;
+        ctx.moveTo(0, ly); ctx.lineTo(W, ly);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw ROI box (confirmed or draft)
+      const box = roiDraft || roiBox;
+      if (box) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(80,160,255,0.85)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 3]);
+        ctx.fillStyle = 'rgba(80,160,255,0.08)';
+        const rx = box.x1 * W, ry = box.y1 * H;
+        const rw = (box.x2 - box.x1) * W, rh = (box.y2 - box.y1) * H;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.restore();
+      }
+    }
   </script>
 </body>
 </html>
@@ -749,7 +1085,8 @@ def load_history_data(db_path: Path, limit: int = 20) -> dict:
 
         events = conn.execute(
             """
-            SELECT event_time, direction, track_id, confidence, distance_category, frame_idx
+            SELECT event_time, direction, track_id, confidence, distance_category, frame_idx,
+                   COALESCE(image_path, '') as image_path
             FROM crossing_events
             ORDER BY event_id DESC
             LIMIT ?
@@ -789,6 +1126,7 @@ def load_history_data(db_path: Path, limit: int = 20) -> dict:
                 "confidence": row[3],
                 "distance_category": row[4],
                 "frame_idx": row[5],
+                "image_path": row[6] or None,
             }
             for row in events
         ],
@@ -869,12 +1207,21 @@ def build_history_html() -> str:
     .value { font-family: 'JetBrains Mono', monospace; font-size: 1.7rem; font-weight: 700; }
     .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
     table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef4f2; font-size: .92rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef4f2; font-size: .92rem; vertical-align: middle; }
     th { font-size: .82rem; text-transform: uppercase; opacity: .72; }
     .mono { font-family: 'JetBrains Mono', monospace; }
     .pill-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .pill { border-radius: 10px; padding: 10px; text-align: center; background: #f3fbf8; border: 1px solid #d9efe8; }
     .empty { opacity: .7; padding: 12px 0; }
+    .thumb {
+      width: 64px; height: 40px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #cfe8e2;
+      cursor: pointer;
+      transition: transform .15s;
+    }
+    .thumb:hover { transform: scale(1.5); z-index: 100; position: relative; }
     @media (max-width: 1080px) {
       .cards { grid-template-columns: repeat(2, 1fr); }
       .grid { grid-template-columns: 1fr; }
@@ -922,6 +1269,12 @@ def build_history_html() -> str:
     </div>
   </div>
   <script>
+    // Heartbeat ping so the server knows a browser tab is open
+    function sendPing() { try { navigator.sendBeacon('/api/ping', ''); } catch(_) {} }
+    sendPing();
+    setInterval(sendPing, 5000);
+    window.addEventListener('pagehide', sendPing);
+
     function renderTable(containerId, columns, rows, emptyText) {
       const root = document.getElementById(containerId);
       if (!rows.length) {
@@ -929,7 +1282,19 @@ def build_history_html() -> str:
         return;
       }
       const thead = columns.map(col => `<th>${col.label}</th>`).join('');
-      const tbody = rows.map(row => `<tr>${columns.map(col => `<td class="${col.className || ''}">${row[col.key] ?? ''}</td>`).join('')}</tr>`).join('');
+      const tbody = rows.map(row => {
+        const cells = columns.map(col => {
+          if (col.key === 'image_path') {
+            const path = row[col.key];
+            if (path) {
+              return `<td><img class="thumb" src="/captures/${path}" alt="capture" loading="lazy"></td>`;
+            }
+            return `<td style="opacity:.4">—</td>`;
+          }
+          return `<td class="${col.className || ''}">${row[col.key] ?? ''}</td>`;
+        }).join('');
+        return `<tr>${cells}</tr>`;
+      }).join('');
       root.innerHTML = `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
     }
 
@@ -955,13 +1320,14 @@ def build_history_html() -> str:
       ], data.sessions, 'No saved sessions yet.');
 
       renderTable('events-wrap', [
+        { key: 'image_path', label: 'Snap' },
         { key: 'event_time', label: 'Time', className: 'mono' },
         { key: 'direction', label: 'Direction' },
         { key: 'track_id', label: 'Track', className: 'mono' },
         { key: 'confidence', label: 'Conf', className: 'mono' },
-        { key: 'distance_category', label: 'Distance' },
-        { key: 'frame_idx', label: 'Frame', className: 'mono' }
-      ], data.events.map(item => ({ ...item, confidence: Number(item.confidence).toFixed(2) })), 'No crossing events yet.');
+        { key: 'distance_category', label: 'Distance' }
+      ], data.events.map(item => ({ ...item, confidence: Number(item.confidence).toFixed(2) })),
+      'No crossing events yet.');
     }
 
     loadHistory();
@@ -1207,6 +1573,12 @@ def build_settings_html() -> str:
     </div>
   </div>
   <script>
+    // Heartbeat ping so the server knows a browser tab is open
+    function sendPing() { try { navigator.sendBeacon('/api/ping', ''); } catch(_) {} }
+    sendPing();
+    setInterval(sendPing, 5000);
+    window.addEventListener('pagehide', sendPing);
+
     const ids = [
       'camera', 'model', 'imgsz', 'conf', 'nms', 'process_every', 'line_position',
       'track_max_distance', 'track_max_missed', 'crossing_cooldown', 'save_db',
@@ -1273,8 +1645,16 @@ def build_settings_html() -> str:
 """
 
 
-def create_app(processor: LiveProcessor) -> Flask:
+def create_app(processor: LiveProcessor, captures_dir: Path) -> Flask:
     app = Flask(__name__)
+
+    # Track last browser ping time for the shutdown watchdog
+    _ping_state = {"last": time.time()}
+
+    @app.post("/api/ping")
+    def api_ping():
+        _ping_state["last"] = time.time()
+        return "", 204
 
     @app.get("/")
     def index():
@@ -1312,6 +1692,16 @@ def create_app(processor: LiveProcessor) -> Flask:
       enabled = bool(payload.get("enabled", True))
       return jsonify(processor.set_yolo_enabled(enabled))
 
+    @app.post("/api/roi")
+    def api_roi():
+        payload = request.get_json(silent=True) or {}
+        box = payload.get("box", None)
+        return jsonify(processor.set_roi(box))
+
+    @app.get("/captures/<path:filename>")
+    def serve_capture(filename):
+        return send_from_directory(str(captures_dir.resolve()), filename)
+
     @app.get("/video_feed")
     def video_feed():
         def stream():
@@ -1329,7 +1719,7 @@ def create_app(processor: LiveProcessor) -> Flask:
 
         return Response(stream(), mimetype="multipart/x-mixed-replace; boundary=frame")
 
-    return app
+    return app, _ping_state
 
 
 def parse_args() -> argparse.Namespace:
@@ -1349,6 +1739,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--nms", type=float, default=0.45, help="NMS IoU threshold")
     parser.add_argument("--process-every", type=int, default=2, help="Inference every N frames")
     parser.add_argument("--line-position", type=float, default=0.5, help="Line position ratio 0-1")
+    parser.add_argument(
+        "--line-type",
+        type=str,
+        default="horizontal",
+        choices=["horizontal", "vertical"],
+        help="Counting line orientation: 'horizontal' (moved up/down) or 'vertical' (moved left/right)",
+    )
+    parser.add_argument(
+        "--line-x-position",
+        type=float,
+        default=0.5,
+        help="Vertical counting line position as ratio of frame width (0-1).",
+    )
     parser.add_argument("--track-max-distance", type=float, default=80.0, help="Track match distance")
     parser.add_argument("--track-max-missed", type=int, default=12, help="Track max missed frames")
     parser.add_argument("--crossing-cooldown", type=int, default=8, help="Crossing cooldown")
@@ -1356,6 +1759,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--db-path", type=Path, default=Path("analytics.db"), help="SQLite DB path")
     parser.add_argument("--db-flush-interval", type=int, default=20, help="DB flush every N processed frames")
     parser.add_argument("--snapshot-interval-frames", type=int, default=15, help="DB snapshot interval")
+    parser.add_argument(
+        "--captures-dir",
+        type=Path,
+        default=Path("captures"),
+        help="Directory to store crossing event snapshots",
+    )
+    parser.add_argument(
+        "--ping-timeout",
+        type=int,
+        default=15,
+        help="Seconds without a browser ping before the server shuts down automatically (0 = disabled)",
+    )
     return parser.parse_args()
 
 
@@ -1371,12 +1786,40 @@ def main() -> int:
       print("ERROR: --line-position must be between 0 and 1")
       return 2
 
+    captures_dir = Path(getattr(args, "captures_dir", "captures"))
+    captures_dir.mkdir(parents=True, exist_ok=True)
+
     processor = LiveProcessor(args)
     processor.start()
 
-    app = create_app(processor)
+    app, ping_state = create_app(processor, captures_dir)
     url = f"http://{args.host}:{args.port}"
     print(f"Dashboard available at {url}")
+
+    # Watchdog: shut down when the browser closes (no ping for ping_timeout seconds)
+    ping_timeout = int(getattr(args, "ping_timeout", 15))
+    _WATCHDOG_POLL_INTERVAL = 5   # seconds between liveness checks
+    _WATCHDOG_STARTUP_GRACE = ping_timeout + _WATCHDOG_POLL_INTERVAL  # startup grace period
+    if ping_timeout > 0:
+        def _watchdog():
+            # Give the browser time to open and send its first ping before starting checks
+            time.sleep(_WATCHDOG_STARTUP_GRACE)
+            while True:
+                time.sleep(_WATCHDOG_POLL_INTERVAL)
+                elapsed = time.time() - ping_state["last"]
+                if elapsed > ping_timeout:
+                    print(
+                        f"No browser ping received for {elapsed:.0f}s — shutting down.",
+                        flush=True,
+                    )
+                    try:
+                        processor.stop()
+                    except Exception:
+                        pass
+                    os._exit(0)
+
+        wd = threading.Thread(target=_watchdog, daemon=True)
+        wd.start()
 
     if args.open_browser:
       threading.Timer(1.0, lambda: webbrowser.open(url)).start()
